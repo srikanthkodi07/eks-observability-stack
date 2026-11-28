@@ -1,0 +1,8 @@
+# Values for the Loki stack on EKS.
+# Install with: helm install loki grafana/loki-stack -n monitoring -f helm-values/loki-stack.yaml
+loki:
+  persistence:
+    enabled: true
+    size: 5Gi
+promtail:
+  enabled: true
