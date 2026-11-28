@@ -13,7 +13,7 @@ jobs:
           python-version: "3.12"
       - name: Test sample app
         run: |
-          pip install -r sample-app/requirements.txt pytest
+          pip install -r sample-app/requirements.txt pytest pyyaml
           python -m pytest sample-app/test_sample_app.py -v
       - name: Validate YAML
         run: python -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('**/*.yml', recursive=True) + glob.glob('**/*.yaml', recursive=True)]"
