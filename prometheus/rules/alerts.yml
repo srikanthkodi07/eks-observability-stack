@@ -1,0 +1,43 @@
+groups:
+  - name: sample-app
+    rules:
+      - record: job:http_requests_success_ratio:5m
+        expr: |
+          sum by (job) (rate(http_requests_total{status=~"2.."}[5m]))
+          /
+          sum by (job) (rate(http_requests_total[5m]))
+
+      - alert: HighErrorRate
+        expr: job:http_requests_success_ratio:5m < 0.95
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "High error rate on sample-app ({{ $value | humanizePercentage }})"
+          description: "Success ratio below 95% for 1 minute. Runbook: docs/incident-simulation.md"
+          runbook_url: "docs/incident-simulation.md"
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 0.3
+        for: 2m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "p95 latency above 300ms on sample-app"
+
+      - alert: ServiceDown
+        expr: up{job="sample-app"} == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "sample-app is down (no scrape target)"
+
+      - alert: NodeHighCpu
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Node CPU above 80% for 5 minutes"
