@@ -1,0 +1,22 @@
+name: CI - validate observability stack
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test sample app
+        run: |
+          pip install -r sample-app/requirements.txt pytest
+          python -m pytest sample-app/test_sample_app.py -v
+      - name: Validate YAML
+        run: python -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('**/*.yml', recursive=True) + glob.glob('**/*.yaml', recursive=True)]"
+      - name: Validate Terraform formatting
+        uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive terraform/
